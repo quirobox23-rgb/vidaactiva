@@ -10,10 +10,16 @@
 do $$
 declare
   t text;
+  p record;
 begin
-  for t in select tablename from pg_tables where schemaname = 'public' loop
+  -- Quitar TODAS las reglas antiguas (p. ej. «Enable read access for all users»
+  -- creadas desde el panel de Supabase), que dejaban leer sin sesión.
+  for p in select tablename, policyname from pg_policies where schemaname = 'public' loop
+    execute format('drop policy %I on public.%I', p.policyname, p.tablename);
+  end loop;
+
+  for t in select tablename from pg_tables where schemaname = 'public' and tablename <> 'claves_privadas' loop
     execute format('alter table public.%I enable row level security', t);
-    execute format('drop policy if exists "Panel con sesion iniciada" on public.%I', t);
     execute format(
       'create policy "Panel con sesion iniciada" on public.%I for all to authenticated using (true) with check (true)', t);
   end loop;
