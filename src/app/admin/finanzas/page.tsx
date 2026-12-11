@@ -18,6 +18,7 @@ import {
   type PeriodoSeguro,
 } from '@/lib/pagos'
 import { enlaceWhatsapp, mensajeSeguro } from '@/lib/whatsapp'
+import CandadoFinanzas, { cerrarCandadoFinanzas } from './Candado'
 
 type Alumno = {
   id: string
@@ -111,6 +112,14 @@ async function insertarPago(datos: Record<string, unknown>) {
 }
 
 export default function FinanzasPage() {
+  return (
+    <CandadoFinanzas>
+      <Finanzas />
+    </CandadoFinanzas>
+  )
+}
+
+function Finanzas() {
   const hoy = fechaLocal(new Date())
   const mesActual = hoy.slice(0, 7)
   const anioActual = hoy.slice(0, 4)
@@ -629,6 +638,13 @@ export default function FinanzasPage() {
               Finanzas
             </h1>
           </div>
+          <button
+            type="button"
+            onClick={cerrarCandadoFinanzas}
+            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-100"
+          >
+            🔒 Cerrar candado
+          </button>
         </div>
 
         {error && (
