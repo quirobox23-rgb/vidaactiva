@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: 'Comunitat' }
 
 const xarxes = [
   { href: DISCORD, t: 'Discord', d: 'Uneix-te al grup i parla amb la resta de la comunitat.' },
-  { href: INSTAGRAM, t: 'Instagram', d: '@vidaactiva.comunitat' },
+  { href: INSTAGRAM, t: 'Instagram', d: '@vida.activa.7' },
   { href: WHATSAPP, t: 'WhatsApp', d: `Escriu-nos al ${TELEFON}` },
 ]
 
