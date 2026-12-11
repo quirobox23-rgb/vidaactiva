@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Boto, Capcalera, CridaFinal, bebas, oswald, pinzellada } from '../ui'
+import { Boto, Capcalera, CridaFinal, WHATSAPP, bebas, oswald, pinzellada } from '../ui'
 
 export const metadata: Metadata = { title: 'Activitats específiques' }
 
@@ -66,7 +66,7 @@ export default function ActivitatsEspecifiques() {
         </p>
 
         <div className="mt-10">
-          <Boto href="/contacte">Demana la teva sessió</Boto>
+          <Boto href={WHATSAPP}>Demana la teva sessió per WhatsApp</Boto>
         </div>
       </section>
 

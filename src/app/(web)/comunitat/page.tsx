@@ -1,12 +1,12 @@
 import type { Metadata } from 'next'
-import { Capcalera, CridaFinal, TiraFotos, DISCORD, INSTAGRAM, TIKTOK, bebas, oswald } from '../ui'
+import { Capcalera, CridaFinal, TiraFotos, DISCORD, INSTAGRAM, WHATSAPP, TELEFON, bebas, oswald } from '../ui'
 
 export const metadata: Metadata = { title: 'Comunitat' }
 
 const xarxes = [
   { href: DISCORD, t: 'Discord', d: 'Uneix-te al grup i parla amb la resta de la comunitat.' },
   { href: INSTAGRAM, t: 'Instagram', d: '@vidaactiva.comunitat' },
-  { href: TIKTOK, t: 'TikTok', d: '@vidaactiva.comunitat' },
+  { href: WHATSAPP, t: 'WhatsApp', d: `Escriu-nos al ${TELEFON}` },
 ]
 
 const valors = ['Comunitat', 'Reptes', 'Progrés', 'Salut', 'Benestar']
