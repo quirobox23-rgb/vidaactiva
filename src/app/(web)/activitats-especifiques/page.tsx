@@ -7,7 +7,7 @@ const activitats = [
   {
     lloc: 'A la piscina',
     t: 'Preparació proves de bomber',
-    d: 'Entrenament específic per superar les proves físiques i aquàtiques.',
+    d: 'Entrenament específic per superar la prova aquàtica.',
   },
   {
     lloc: 'A l’aigua o a l’exterior',
@@ -54,11 +54,16 @@ export default function ActivitatsEspecifiques() {
           <div>
             <p className={`${bebas} text-3xl`}>Per sessió · D’1 a 4 persones</p>
             <p>
-              El preu és el mateix si véns sol o amb 3 persones més, com una pista de pàdel. Mateix preu per a
-              les dues activitats.
+              El preu de la sessió és el mateix si véns sol o acompanyat. Mateix preu per a les dues
+              activitats.
             </p>
           </div>
         </div>
+
+        <p className="mt-6 border border-sky-500 rounded-lg px-5 py-4 text-white/85">
+          <span className={`${bebas} text-xl bg-sky-500 text-va-dark px-2 mr-2`}>Assegurança 25 €</span>
+          Pagament únic per a socis nous o que encara no la tinguin.
+        </p>
 
         <div className="mt-10">
           <Boto href="/contacte">Demana la teva sessió</Boto>
