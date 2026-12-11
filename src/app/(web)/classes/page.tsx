@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Cartell from '../Cartell'
 import { Boto, Capcalera, CridaFinal, TiraFotos, bebas, oswald } from '../ui'
 
 export const metadata: Metadata = { title: 'Classes' }
@@ -27,15 +28,20 @@ export default function Classes() {
       />
 
       <section className="max-w-6xl mx-auto px-4 pb-16">
-        <div className="bg-white text-va-dark rounded-lg p-6 md:p-10 flex flex-wrap items-end justify-between gap-6">
+        <Cartell
+          src="/web/cartells/tarifes-2027.jpg"
+          alt="Cartell Tarifes i activitats 2027"
+          className="bg-white text-va-dark rounded-lg p-6 md:p-10 flex flex-wrap items-end justify-between gap-6"
+        >
           <div>
             <p className={`${oswald} uppercase tracking-[0.2em] text-sm text-black/50`}>Horari</p>
             <p className={`${bebas} text-5xl leading-none mt-1`}>De dilluns a dijous</p>
+            <p className={`${oswald} uppercase tracking-wider text-sm text-va-pink mt-3`}>Veure el cartell →</p>
           </div>
           <p className={`${bebas} text-7xl text-va-pink leading-none`}>
             18:00 <span className="text-va-dark text-4xl">i</span> 19:00
           </p>
-        </div>
+        </Cartell>
 
         <p className={`mt-12 ${oswald} uppercase tracking-[0.2em] text-sm text-va-pink`}>Tria la teva versió</p>
         <div className="grid md:grid-cols-2 gap-6 mt-4">

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Cartell from '../Cartell'
 import { Boto, Capcalera, CridaFinal, WHATSAPP, bebas, oswald, pinzellada } from '../ui'
 
 export const metadata: Metadata = { title: 'Activitats específiques' }
@@ -30,11 +31,17 @@ export default function ActivitatsEspecifiques() {
       <section className="max-w-6xl mx-auto px-4 pb-20">
         <div className="grid md:grid-cols-2 gap-6">
           {activitats.map((a) => (
-            <div key={a.t} className="bg-white text-va-dark rounded-lg p-8 border-t-4 border-sky-500">
+            <Cartell
+              key={a.t}
+              src="/web/cartells/especifiques-2027.jpg"
+              alt="Cartell Activitats específiques 2027"
+              className="bg-white text-va-dark rounded-lg p-8 border-t-4 border-sky-500"
+            >
               <p className={`${oswald} uppercase tracking-[0.2em] text-xs text-sky-600`}>{a.lloc}</p>
               <h2 className={`${bebas} text-5xl leading-none mt-2`}>{a.t}</h2>
               <p className="mt-4 text-black/70 text-lg">{a.d}</p>
-            </div>
+              <p className={`${oswald} uppercase tracking-wider text-sm text-sky-600 mt-4`}>Veure el cartell →</p>
+            </Cartell>
           ))}
         </div>
 
