@@ -1,8 +1,10 @@
 import Link from 'next/link'
 import Image from 'next/image'
+import Protegido from './Protegido'
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
+    <Protegido>
     <div className="min-h-screen bg-slate-100">
       <nav className="bg-slate-900 border-b border-slate-700 px-4 py-3">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
@@ -22,5 +24,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </nav>
       <main className="max-w-6xl mx-auto p-4 pt-6">{children}</main>
     </div>
+    </Protegido>
   )
 }
