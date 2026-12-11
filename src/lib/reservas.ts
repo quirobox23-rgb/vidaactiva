@@ -18,6 +18,16 @@ export async function identificarAlumno(nombre: string, telefono: string): Promi
     return { error: 'Escriu el teu nom i cognom, o el teu telèfon, perquè et puguem identificar.' }
   }
 
+  // Con supabase/cerrar_datos.sql la búsqueda se hace en la base de datos y la
+  // página pública no puede ver la lista de alumnos ni sus teléfonos.
+  const { data: rpc, error: errRpc } = await supabase.rpc('identificar_alumno', { p_nombre: nombreLimpio, p_telefono: telLimpio })
+  if (!errRpc && rpc) {
+    const r = rpc as { id: string; nombre: string }
+    return { id: String(r.id), nombre: r.nombre }
+  }
+  if (errRpc && !funcionNoExiste(errRpc)) return { error: 'Error en reservar. Torna-ho a provar.' }
+
+  // Si aún no se ha ejecutado el SQL, se busca como antes.
   const { data: todos, error: errAlumnos } = await supabase.from('alumnos').select('id, nombre, telefono, origen')
   if (errAlumnos) return { error: 'Error en reservar. Torna-ho a provar.' }
   const lista = (todos || []) as AlumnoBasico[]
@@ -47,6 +57,10 @@ export async function identificarAlumno(nombre: string, telefono: string): Promi
     .single()
   if (err || !nuevo) return { error: "Error en crear l'alumne" }
   return { id: nuevo.id, nombre: nuevo.nombre }
+}
+
+function funcionNoExiste(e: { code?: string; message?: string }) {
+  return e.code === 'PGRST202' || e.code === '42883' || /could not find the function/i.test(e.message || '')
 }
 
 // Reserva (o reactiva una reserva anulada) de un alumno en una sesión.

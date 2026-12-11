@@ -81,16 +81,34 @@ function ListaClases() {
 
     const porSesion: Record<string, Apuntado[]> = {}
     if (lista.length > 0) {
-      const { data: res } = await supabase
-        .from('reservas')
-        .select('id, sesion_id, alumno_id, estado, fecha_reserva, alumnos(nombre)')
-        .in('sesion_id', lista.map((s) => s.id))
+      const ids = lista.map((s) => s.id)
+      type Fila = {
+        id: string
+        sesion_id: string
+        alumno_id: string
+        alumno_nombre?: string | null
+        alumnos?: { nombre: string } | { nombre: string }[] | null
+      }
+      // Vista pública con solo el nombre (supabase/cerrar_datos.sql); si aún no existe, la consulta antigua.
+      const primera = await supabase
+        .from('vista_reservas_publica')
+        .select('id, sesion_id, alumno_id, estado, fecha_reserva, alumno_nombre')
+        .in('sesion_id', ids)
         .neq('estado', 'cancelado')
         .order('fecha_reserva')
-      type Fila = { id: string; sesion_id: string; alumno_id: string; alumnos?: { nombre: string } | { nombre: string }[] | null }
+      let res: unknown[] | null = primera.data
+      if (primera.error) {
+        ;({ data: res } = await supabase
+          .from('reservas')
+          .select('id, sesion_id, alumno_id, estado, fecha_reserva, alumnos(nombre)')
+          .in('sesion_id', ids)
+          .neq('estado', 'cancelado')
+          .order('fecha_reserva'))
+      }
       for (const r of (res || []) as unknown as Fila[]) {
         const al = Array.isArray(r.alumnos) ? r.alumnos[0] : r.alumnos
-        ;(porSesion[r.sesion_id] ||= []).push({ reservaId: r.id, alumnoId: r.alumno_id, nombre: al?.nombre || '—' })
+        const nom = r.alumno_nombre || al?.nombre || '—'
+        ;(porSesion[r.sesion_id] ||= []).push({ reservaId: r.id, alumnoId: r.alumno_id, nombre: nom })
       }
     }
 
@@ -356,7 +374,6 @@ function ReservaContent() {
   const token = searchParams.get('token')
 
   const [sesion, setSesion] = useState<any>(null)
-  const [alumnos, setAlumnos] = useState<any[]>([])
   const [participantes, setParticipantes] = useState<any[]>([])
   const [nombre, setNombre] = useState('')
   const [telefono, setTelefono] = useState('')
@@ -367,7 +384,10 @@ function ReservaContent() {
 
   useEffect(() => {
     if (token) cargarSesion()
-    cargarAlumnos()
+    Promise.resolve().then(() => {
+      const yo = identidadGuardada()
+      if (yo) setNombre((n) => n || yo.nombre)
+    })
   }, [token])
 
   async function cargarSesion() {
@@ -402,20 +422,17 @@ function ReservaContent() {
   }
 
   async function cargarParticipantes(sesionId: string) {
-    const { data } = await supabase
-      .from('vista_reservas')
-      .select('*')
-      .eq('sesion_id', sesionId)
-      .neq('estado', 'cancelado')
-      .order('fecha_reserva')
+    const consulta = (vista: string) =>
+      supabase
+        .from(vista)
+        .select('id, alumno_nombre, estado, fecha_reserva')
+        .eq('sesion_id', sesionId)
+        .neq('estado', 'cancelado')
+        .order('fecha_reserva')
+    const publica = await consulta('vista_reservas_publica')
+    // Mientras no se haya ejecutado supabase/cerrar_datos.sql, se usa la vista antigua.
+    const { data } = publica.error ? await consulta('vista_reservas') : publica
     setParticipantes(data || [])
-  }
-
-  async function cargarAlumnos() {
-    const { data } = await supabase.from('alumnos').select('*').order('nombre')
-    const yo = identidadGuardada()
-    if (yo) setNombre((n) => n || yo.nombre)
-    setAlumnos(data || [])
   }
 
   async function reservar(e: React.FormEvent) {
@@ -560,16 +577,12 @@ function ReservaContent() {
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">El teu nom</label>
             <input
-              list="alumnos-list"
               value={nombre}
               onChange={e => setNombre(e.target.value)}
               className="w-full border border-slate-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               placeholder="Nom i cognom. Ex: Maria Garcia"
               required
             />
-            <datalist id="alumnos-list">
-              {alumnos.map(a => <option key={a.id} value={a.nombre} />)}
-            </datalist>
           </div>
 
           <div>
