@@ -3,9 +3,10 @@ import Image from 'next/image'
 
 // Piezas comunes de la web pública (textos en catalán).
 
-export const INSTAGRAM = 'https://www.instagram.com/vidaactiva.comunitat/'
-export const TIKTOK = 'https://www.tiktok.com/@vidaactiva.comunitat'
+export const INSTAGRAM = 'https://www.instagram.com/vida.activa.7/'
 export const DISCORD = 'https://discord.gg/FE7Wdr2x'
+export const WHATSAPP = 'https://wa.me/34611862732?text=' + encodeURIComponent('Hola! Vull informació de Vida Activa.')
+export const TELEFON = '611 86 27 32'
 
 export const bebas = 'font-[family-name:var(--font-bebas)]'
 export const oswald = 'font-[family-name:var(--font-oswald)]'

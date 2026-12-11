@@ -3,7 +3,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Bebas_Neue, Oswald } from 'next/font/google'
 import Navegacio from './Navegacio'
-import { INSTAGRAM, TIKTOK, DISCORD } from './ui'
+import { INSTAGRAM, DISCORD, WHATSAPP, TELEFON } from './ui'
 
 // Web pública de Vida Activa (en catalán). El panel sigue en /admin y las reservas en /reservar.
 
@@ -11,7 +11,7 @@ const bebas = Bebas_Neue({ weight: '400', subsets: ['latin'], variable: '--font-
 const oswald = Oswald({ subsets: ['latin'], variable: '--font-oswald' })
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://vidaactiva-kappa.vercel.app'),
+  metadataBase: new URL('https://vidaactiva-comunitat.vercel.app'),
   title: {
     default: 'Vida Activa · Entrena, supera’t, viu actiu',
     template: '%s · Vida Activa',
@@ -72,7 +72,7 @@ export default function WebLayout({ children }: { children: React.ReactNode }) {
             <p className="font-[family-name:var(--font-oswald)] uppercase tracking-wider text-black/50 mb-2">Segueix-nos</p>
             <div className="flex flex-wrap gap-4">
               <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className={xarxa}>Instagram</a>
-              <a href={TIKTOK} target="_blank" rel="noopener noreferrer" className={xarxa}>TikTok</a>
+              <a href={WHATSAPP} target="_blank" rel="noopener noreferrer" className={xarxa}>WhatsApp {TELEFON}</a>
               <a href={DISCORD} target="_blank" rel="noopener noreferrer" className={xarxa}>Discord</a>
             </div>
           </div>

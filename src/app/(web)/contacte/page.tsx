@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Boto, Capcalera, DISCORD, INSTAGRAM, bebas, oswald } from '../ui'
+import { Boto, Capcalera, INSTAGRAM, WHATSAPP, TELEFON, bebas, oswald } from '../ui'
 
 export const metadata: Metadata = { title: 'Contacte' }
 
@@ -28,12 +28,12 @@ export default function Contacte() {
           <p className={`${oswald} uppercase tracking-[0.2em] text-sm text-va-pink`}>Escriu-nos</p>
           <h2 className={`${bebas} text-5xl leading-none mt-2`}>Parlem</h2>
           <p className="mt-4 text-white/80 text-lg">
-            Envia’ns un missatge per Instagram o pel grup de Discord i et respondrem aviat.
+            Envia’ns un WhatsApp al {TELEFON} o un missatge per Instagram i et respondrem aviat.
           </p>
           <div className="mt-6 flex flex-wrap gap-4">
-            <Boto href={INSTAGRAM}>Instagram</Boto>
-            <Boto href={DISCORD} tipus="linia">
-              Discord
+            <Boto href={WHATSAPP}>WhatsApp</Boto>
+            <Boto href={INSTAGRAM} tipus="linia">
+              Instagram
             </Boto>
           </div>
         </div>
