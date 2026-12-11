@@ -11,7 +11,7 @@ const bebas = Bebas_Neue({ weight: '400', subsets: ['latin'], variable: '--font-
 const oswald = Oswald({ subsets: ['latin'], variable: '--font-oswald' })
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://vidaactiva-kappa.vercel.app'),
+  metadataBase: new URL('https://vidaactiva-comunitat.vercel.app'),
   title: {
     default: 'Vida Activa · Entrena, supera’t, viu actiu',
     template: '%s · Vida Activa',
