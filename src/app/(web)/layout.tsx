@@ -80,7 +80,6 @@ export default function WebLayout({ children }: { children: React.ReactNode }) {
         <div className="border-t border-black/10">
           <div className="max-w-6xl mx-auto px-4 py-4 flex justify-between text-xs text-black/50">
             <span>© Vida Activa</span>
-            <Link href="/admin" className="hover:text-black">Accés gestió</Link>
           </div>
         </div>
       </footer>

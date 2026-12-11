@@ -43,9 +43,6 @@ export default function Entrada() {
             Reserves
           </Link>
         </div>
-        <Link href="/admin" className="inline-block mt-10 text-xs text-white/40 hover:text-white/70">
-          Accés gestió
-        </Link>
       </div>
     </main>
   )
