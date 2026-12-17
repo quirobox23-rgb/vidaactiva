@@ -17,7 +17,7 @@ import {
   periodoDelSeguro,
   type PeriodoSeguro,
 } from '@/lib/pagos'
-import { enlaceWhatsapp, mensajeSeguro } from '@/lib/whatsapp'
+import { enlaceWhatsapp, mensajePago, mensajeSeguro, SesionRecordatorio } from '@/lib/whatsapp'
 import CandadoFinanzas, { cerrarCandadoFinanzas } from './Candado'
 
 type Alumno = {
@@ -131,6 +131,8 @@ function Finanzas() {
   const [reservasMes, setReservasMes] = useState<ReservaMes[]>([])
   const [error, setError] = useState('')
   const [aviso, setAviso] = useState('')
+  // Resumen del pago recién registrado, listo para mandarlo por WhatsApp.
+  const [resumenPago, setResumenPago] = useState<{ nombre: string; telefono: string | null; texto: string } | null>(null)
   const [cargando, setCargando] = useState(true)
 
   // Formulario de pago
@@ -320,7 +322,7 @@ function Finanzas() {
       return
     }
 
-    const { error: insertError, faltan } = await insertarPago({
+    const nuevoPago = {
       alumno_id: alumnoId,
       sesion_id: seguro ? null : sesionId || null,
       monto: Number(montoPago),
@@ -330,7 +332,8 @@ function Finanzas() {
       notas: notasPago || null,
       concepto,
       mes_pagado: seguro ? mesPagadoSeguro(anioSeguro, periodoSeguro) : mesPagado,
-    })
+    }
+    const { error: insertError, faltan } = await insertarPago(nuevoPago)
 
     if (insertError) {
       setError('Error al añadir el pago: ' + insertError.message)
@@ -358,6 +361,7 @@ function Finanzas() {
     setNotasPago('')
 
     await cargarDatos()
+    if (nuevoPago.pagado) await prepararResumenPago(nuevoPago)
   }
 
   async function agregarGasto(e: React.FormEvent<HTMLFormElement>) {
@@ -389,6 +393,72 @@ function Finanzas() {
     await cargarDatos()
   }
 
+  function datosResumen(pago: Pago) {
+    return {
+      alumno_id: pago.alumno_id,
+      concepto: conceptoDelPago(pago),
+      monto: Number(pago.monto),
+      mes_pagado: mesDelPago(pago),
+    }
+  }
+
+  // Prepara el mensaje de WhatsApp con lo que ha pagado el socio y, si es una
+  // cuota o clase suelta, sus sesiones de ese mes (incluidas y reservadas).
+  async function prepararResumenPago(pago: {
+    alumno_id: string
+    concepto: string
+    monto: number
+    mes_pagado: string
+  }) {
+    const alumno = alumnos.find((a) => a.id === pago.alumno_id)
+    if (!alumno) return
+    const seguro = pago.concepto === 'Seguro'
+    const mes = seguro ? pago.mes_pagado : pago.mes_pagado.slice(0, 7)
+
+    let mesAlumno: Parameters<typeof mensajePago>[2]
+    if (pago.concepto === 'Mensualidad' || pago.concepto === 'Clase suelta') {
+      const { data: p } = await supabase.from('pagos').select('*').eq('alumno_id', pago.alumno_id)
+      const { data: r } = await supabase
+        .from('reservas')
+        .select('sesion_id, sesiones!inner(fecha)')
+        .eq('alumno_id', pago.alumno_id)
+        .neq('estado', 'cancelado')
+        .gte('sesiones.fecha', mes + '-01')
+        .lte('sesiones.fecha', finDeMes(mes))
+      const reservas = (r || []) as unknown as { sesion_id: string; sesiones?: { fecha: string } | null }[]
+      const horas: Record<string, { fecha: string; hora: string | null }> = {}
+      if (reservas.length > 0) {
+        const { data: s } = await supabase
+          .from('vista_sesiones')
+          .select('id, fecha, hora')
+          .in('id', reservas.map((row) => row.sesion_id))
+        for (const ses of (s || []) as { id: string; fecha: string; hora: string | null }[]) horas[ses.id] = ses
+      }
+      const sesionesMes: SesionRecordatorio[] = reservas.map((row) => ({
+        fecha: horas[row.sesion_id]?.fecha || row.sesiones?.fecha || '',
+        hora: horas[row.sesion_id]?.hora || null,
+      }))
+      mesAlumno = {
+        pagos: ((p || []) as Pago[])
+          .filter((x) => !esSeguro(x) && mesDelPago(x) === mes)
+          .map((x) => ({ concepto: conceptoDelPago(x), monto: Number(x.monto), pagado: x.pagado })),
+        sesiones: sesionesMes,
+      }
+    }
+
+    const texto = mensajePago(
+      alumno.nombre,
+      {
+        concepto: pago.concepto,
+        monto: Number(pago.monto),
+        mes,
+        periodoSeguro: seguro ? periodoDelSeguro({ mes_pagado: pago.mes_pagado }) : undefined,
+      },
+      mesAlumno
+    )
+    setResumenPago({ nombre: alumno.nombre, telefono: alumno.telefono || null, texto })
+  }
+
   // Marca un pago pendiente como cobrado (con fecha de hoy) o al revés.
   async function cambiarEstadoPago(pago: Pago) {
     setError('')
@@ -404,6 +474,7 @@ function Finanzas() {
     }
 
     await cargarDatos()
+    if (!pago.pagado) await prepararResumenPago(datosResumen(pago))
   }
 
   async function eliminarPago(id: string) {
@@ -656,6 +727,39 @@ function Finanzas() {
         {aviso && (
           <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-amber-800">
             {aviso}
+          </div>
+        )}
+
+        {resumenPago && (
+          <div className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-md rounded-xl border border-green-200 bg-white p-4 shadow-lg">
+            <div className="mb-2 flex items-start justify-between gap-2">
+              <p className="font-medium text-gray-800">Resumen del pago para {resumenPago.nombre}</p>
+              <button
+                type="button"
+                onClick={() => setResumenPago(null)}
+                className="text-gray-400 hover:text-gray-700"
+                aria-label="Cerrar"
+              >
+                ✕
+              </button>
+            </div>
+            <pre className="mb-3 max-h-48 overflow-y-auto whitespace-pre-wrap rounded-lg bg-gray-50 p-3 font-sans text-sm text-gray-700">
+              {resumenPago.texto}
+            </pre>
+            <a
+              href={enlaceWhatsapp(resumenPago.telefono, resumenPago.texto)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setResumenPago(null)}
+              className="block rounded-lg bg-green-600 px-4 py-2 text-center font-medium text-white hover:bg-green-700"
+            >
+              Enviar por WhatsApp
+            </a>
+            {!resumenPago.telefono && (
+              <p className="mt-2 text-xs text-gray-500">
+                No tiene teléfono guardado: WhatsApp te pedirá elegir el contacto.
+              </p>
+            )}
           </div>
         )}
 
@@ -1463,6 +1567,14 @@ function Finanzas() {
                               >
                                 {pago.pagado ? 'Marcar pendiente' : 'Marcar cobrado'}
                               </button>
+                              {pago.pagado && (
+                                <button
+                                  onClick={() => prepararResumenPago(datosResumen(pago))}
+                                  className="text-green-700 hover:underline"
+                                >
+                                  Resumen WhatsApp
+                                </button>
+                              )}
                               <button
                                 onClick={() => eliminarPago(pago.id)}
                                 className="text-red-600 hover:underline"
