@@ -8,8 +8,8 @@ const MESOS = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'a
 const DIES = ['diumenge', 'dilluns', 'dimarts', 'dimecres', 'dijous', 'divendres', 'dissabte']
 
 // Tarifas: lo pagado al mes → sesiones incluidas.
-// 40 € = 2 días/semana con las tarifas de 2027.
-const SESIONES_POR_TARIFA: Record<number, number> = { 25: 4, 40: 8, 45: 8 }
+// 25 € = 1 día/semana, 40 € = 2 días/semana.
+const SESIONES_POR_TARIFA: Record<number, number> = { 25: 4, 40: 8 }
 
 export type SesionRecordatorio = {
   fecha: string // YYYY-MM-DD
