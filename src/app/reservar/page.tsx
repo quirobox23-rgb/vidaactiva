@@ -73,11 +73,9 @@ function ListaClases() {
       .order('fecha')
       .order('hora')
 
-    // Las clases de hoy que ya han empezado no se enseñan.
-    const lista = ((data || []) as Sesion[]).filter((s) => {
-      const h = horasHastaSesion(s)
-      return h === null || h > 0
-    })
+    // Las clases de hoy se siguen enseñando hasta las 00:00 aunque ya hayan empezado
+    // (salen marcadas como «Començada» y ya no se pueden reservar).
+    const lista = (data || []) as Sesion[]
 
     const porSesion: Record<string, Apuntado[]> = {}
     if (lista.length > 0) {
@@ -146,6 +144,9 @@ function ListaClases() {
       return
     }
     const meva = (apuntados[s.id] || []).find((a) => a.alumnoId === yo.id)
+    if (!meva && jaHaComencat(s)) {
+      return setError('Aquesta classe ja ha començat. Tria una altra classe.')
+    }
     setOcupado(s.id)
     if (meva) {
       if (!sePuedeAnular(s)) {
@@ -174,6 +175,10 @@ function ListaClases() {
     setOcupado(null)
   }
 
+  const jaHaComencat = (s: Sesion) => {
+    const h = horasHastaSesion(s)
+    return h !== null && h <= 0
+  }
   const diaCurt = (fecha: string) => format(parseISO(fecha), "EEEE d", { locale: ca })
   const diaLlarg = (fecha: string) => format(parseISO(fecha), "EEEE d 'de' MMMM", { locale: ca })
 
@@ -270,19 +275,21 @@ function ListaClases() {
                     const gent = apuntados[s.id] || []
                     const meva = !!yo && gent.some((a) => a.alumnoId === yo.id)
                     const cupo = s.cupo_maximo || gent.length + Math.max(s.plazas_libres, 0) || 1
+                    const comencada = jaHaComencat(s)
                     const plena = s.plazas_libres <= 0 && !meva
+                    const tancada = comencada || plena
                     const pct = Math.min(100, Math.round((gent.length / cupo) * 100))
                     return (
                       <div key={s.id} className="py-3">
                         <button
                           onClick={() => tocar(s)}
-                          disabled={ocupado === s.id || plena}
+                          disabled={ocupado === s.id || tancada}
                           className="w-full flex items-start gap-3 text-left disabled:cursor-not-allowed"
                           aria-pressed={meva}
                         >
                           <span
                             className={`mt-0.5 w-6 h-6 shrink-0 rounded-full border-2 flex items-center justify-center transition ${
-                              meva ? 'bg-[#25D366] border-[#25D366]' : plena ? 'border-slate-200 bg-slate-100' : 'border-slate-400'
+                              meva ? 'bg-[#25D366] border-[#25D366]' : tancada ? 'border-slate-200 bg-slate-100' : 'border-slate-400'
                             }`}
                           >
                             {ocupado === s.id ? (
@@ -293,11 +300,11 @@ function ListaClases() {
                           </span>
                           <span className="flex-1 min-w-0">
                             <span className="flex items-baseline justify-between gap-2">
-                              <span className={`font-medium ${plena ? 'text-slate-400' : 'text-slate-800'}`}>
+                              <span className={`font-medium ${tancada && !meva ? 'text-slate-400' : 'text-slate-800'}`}>
                                 {s.hora?.slice(0, 5)} · {s.actividad_nombre}
                               </span>
                               <span className="text-sm text-slate-500 shrink-0">
-                                {plena ? 'Completa' : `${gent.length}/${cupo}`}
+                                {comencada ? 'Començada' : plena ? 'Completa' : `${gent.length}/${cupo}`}
                               </span>
                             </span>
                             <span className="block h-1.5 mt-2 rounded-full bg-slate-200 overflow-hidden">
@@ -311,7 +318,9 @@ function ListaClases() {
 
                         <div className="pl-9 mt-2 flex items-center justify-between gap-2">
                           {gent.length === 0 ? (
-                            <span className="text-xs text-slate-400">Encara no hi ha ningú. Sigues la primera persona!</span>
+                            <span className="text-xs text-slate-400">
+                              {comencada ? 'Ningú apuntat.' : 'Encara no hi ha ningú. Sigues la primera persona!'}
+                            </span>
                           ) : (
                             <button
                               onClick={() => setAbierta(abierta === s.id ? null : s.id)}
@@ -334,7 +343,7 @@ function ListaClases() {
                               </span>
                             </button>
                           )}
-                          {!plena && s.plazas_libres > 0 && s.plazas_libres <= 3 && (
+                          {!tancada && s.plazas_libres > 0 && s.plazas_libres <= 3 && (
                             <span className="text-xs font-medium text-amber-600">Només {s.plazas_libres} {s.plazas_libres === 1 ? 'plaça' : 'places'}!</span>
                           )}
                         </div>
