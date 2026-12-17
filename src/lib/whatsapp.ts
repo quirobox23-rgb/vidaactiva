@@ -8,7 +8,8 @@ const MESOS = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'a
 const DIES = ['diumenge', 'dilluns', 'dimarts', 'dimecres', 'dijous', 'divendres', 'dissabte']
 
 // Tarifas: lo pagado al mes → sesiones incluidas.
-const SESIONES_POR_TARIFA: Record<number, number> = { 25: 4, 45: 8 }
+// 25 € = 1 día/semana, 40 € = 2 días/semana.
+const SESIONES_POR_TARIFA: Record<number, number> = { 25: 4, 40: 8 }
 
 export type SesionRecordatorio = {
   fecha: string // YYYY-MM-DD
@@ -109,5 +110,74 @@ export function mensajeSeguro(nombre: string, anio: string, importe?: number) {
     '',
     'Quan puguis, fes-nos-el arribar. Moltes gràcies! 💪',
   ]
+  return lineas.join('\n')
+}
+
+// Resumen que se manda al socio justo después de registrar su pago:
+// qué ha pagado y, si es una cuota o clase suelta, las sesiones del mes.
+const CONCEPTO_CATALA: Record<string, string> = {
+  Mensualidad: 'Mensualitat',
+  Seguro: "Assegurança de l'associació",
+  Ropa: 'Roba',
+  'Clase suelta': 'Classe solta',
+}
+
+const PERIODE_ASSEGURANCA: Record<string, string> = {
+  anual: 'anual',
+  S1: '1r semestre',
+  S2: '2n semestre',
+}
+
+export type PagoResumen = {
+  concepto: string
+  monto: number
+  mes: string // YYYY-MM (cuotas) o año (seguro)
+  periodoSeguro?: 'anual' | 'S1' | 'S2'
+}
+
+export function mensajePago(
+  nombre: string,
+  pago: PagoResumen,
+  // Lo del mes del pago (solo para Mensualidad y Clase suelta).
+  mesAlumno?: { pagos: { concepto: string; monto: number; pagado: boolean }[]; sesiones: SesionRecordatorio[] }
+) {
+  const lineas = [`Hola ${nombre.split(' ')[0]}! 👋`, 'Hem registrat el teu pagament a Vida Activa. Moltes gràcies! 🙌', '']
+  const concepto = CONCEPTO_CATALA[pago.concepto] || pago.concepto
+
+  if (pago.concepto === 'Seguro') {
+    const periode = PERIODE_ASSEGURANCA[pago.periodoSeguro || 'anual']
+    lineas.push(`🛡️ ${concepto} ${pago.mes.slice(0, 4)} (${periode}): ${euros(pago.monto)}`)
+  } else {
+    lineas.push(`💶 ${concepto} ${mesCatala(pago.mes)}: ${euros(pago.monto)}`)
+  }
+
+  if (mesAlumno && (pago.concepto === 'Mensualidad' || pago.concepto === 'Clase suelta')) {
+    const cobrados = mesAlumno.pagos.filter(p => p.pagado)
+    const cuota = cobrados.filter(p => p.concepto === 'Mensualidad').reduce((t, p) => t + Number(p.monto || 0), 0)
+    const sueltas = cobrados.filter(p => p.concepto === 'Clase suelta').length
+    const porCuota = cuota > 0 ? SESIONES_POR_TARIFA[cuota] : 0
+    // Si la cuota no es de una tarifa conocida, no sabemos cuántas incluye.
+    const incluidas = porCuota === undefined ? undefined : porCuota + sueltas
+    const total = mesAlumno.pagos.filter(p => p.pagado).reduce((t, p) => t + Number(p.monto || 0), 0)
+    const reservadas = mesAlumno.sesiones
+
+    lineas.push('')
+    if (total !== Number(pago.monto)) lineas.push(`Total pagat ${mesCatala(pago.mes)}: ${euros(total)}`)
+    if (incluidas) lineas.push(`🎟️ Tens ${sessions(incluidas)} ${mesCatala(pago.mes)}.`)
+
+    if (reservadas.length > 0) {
+      lineas.push(`📅 Ja n'has reservat ${reservadas.length}:`)
+      const ordenadas = [...reservadas].sort((a, b) => (a.fecha + (a.hora || '')).localeCompare(b.fecha + (b.hora || '')))
+      ordenadas.forEach(s => lineas.push(lineaSesion(s)))
+    } else {
+      lineas.push('📅 Encara no has reservat cap sessió aquest mes.')
+    }
+    if (incluidas && reservadas.length < incluidas) {
+      const queden = incluidas - reservadas.length
+      lineas.push('', `Et ${queden === 1 ? 'queda' : 'queden'} ${sessions(queden)} per reservar.`)
+    }
+  }
+
+  lineas.push('', 'Ens veiem! 💪')
   return lineas.join('\n')
 }
