@@ -19,6 +19,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <Link href="/admin/calendario" className="text-slate-300 hover:text-pink-400 transition">Calendario</Link>
             <Link href="/admin/alumnos" className="text-slate-300 hover:text-pink-400 transition">Alumnos</Link>
             <Link href="/admin/finanzas" className="text-slate-300 hover:text-pink-400 transition">Finanzas</Link>
+            <Link href="/admin/club" className="text-slate-300 hover:text-pink-400 transition">Club</Link>
           </div>
         </div>
       </nav>
